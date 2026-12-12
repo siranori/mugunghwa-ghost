@@ -9,6 +9,12 @@
 - [공개 게임](https://mugunghwa-ghost-playground.every.chatgpt.site/ar)
 - [인식용 부적](https://mugunghwa-ghost-playground.every.chatgpt.site/marker)
 
+## 플레이 화면
+
+![부적 위에 나타난 퇴마사와 술래귀](docs/gameplay.jpg)
+
+테스트용 카메라 영상으로 부적을 인식시킨 플레이 화면입니다. 따라 하려면 [AR 부적](https://mugunghwa-ghost-playground.every.chatgpt.site/marker)을 다른 화면에 열거나 인쇄해 카메라로 비추세요.
+
 ## 제작 도구
 
 - **ElevenLabs** — 귀신의 웃음·비명·흐느낌과 까마귀 울음 효과음을 제작했습니다.
