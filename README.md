@@ -7,6 +7,11 @@
 - [공개 게임](https://mugunghwa-ghost-playground.every.chatgpt.site/ar)
 - [인식용 부적](https://mugunghwa-ghost-playground.every.chatgpt.site/marker)
 
+## 제작 도구
+
+- **ElevenLabs** — 귀신의 웃음·비명·흐느낌과 까마귀 울음 효과음을 제작했습니다.
+- **Meshy** — 술래귀와 엔딩 캐릭터의 3D 모델을 제작했습니다.
+
 ## 실행
 
 Node.js 22.13 이상을 사용합니다.
