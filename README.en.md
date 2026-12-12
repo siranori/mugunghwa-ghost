@@ -10,9 +10,9 @@ Mugunghwa Ghost is a browser-based AR horror game inspired by the Korean playgro
 
 ## Gameplay preview
 
-![A low-angle view of the ghost from the exorcist’s perspective](docs/gameplay.jpg)
+![The exorcist approaches the ghost over the talisman before it turns to look](docs/gameplay.gif)
 
-This staged first-person view was rendered with the game’s models. To play, open the [AR marker](https://mugunghwa-ghost-playground.every.chatgpt.site/marker) on another screen or print it, then point your camera at it.
+This gameplay clip uses a simulated camera feed to show the talisman tracking. To play, open the [AR marker](https://mugunghwa-ghost-playground.every.chatgpt.site/marker) on another screen or print it, then point your camera at it.
 
 ## How to play
 

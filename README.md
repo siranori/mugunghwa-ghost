@@ -11,9 +11,9 @@
 
 ## 플레이 화면
 
-![퇴마사 시점에서 올려다본 술래귀](docs/gameplay.jpg)
+![부적 위에서 퇴마사가 다가가고 술래귀가 돌아보는 장면](docs/gameplay.gif)
 
-실제 게임 모델로 연출한 퇴마사의 1인칭 시점입니다. 따라 하려면 [AR 부적](https://mugunghwa-ghost-playground.every.chatgpt.site/marker)을 다른 화면에 열거나 인쇄해 카메라로 비추세요.
+테스트용 카메라 영상으로 부적을 인식시킨 플레이 장면입니다. 따라 하려면 [AR 부적](https://mugunghwa-ghost-playground.every.chatgpt.site/marker)을 다른 화면에 열거나 인쇄해 카메라로 비추세요.
 
 ## 제작 도구
 
