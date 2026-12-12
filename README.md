@@ -1,5 +1,7 @@
 # 무궁화鬼 피었습니다
 
+**한국어** · [English](README.en.md)
+
 **OpenAI Game Builders Seoul 2026 Track 2 · Go Full Codex: 5 Hour Build 제출작**
 
 카메라로 부적을 비추면 술래귀가 나타나는 브라우저 AR 공포 게임입니다. 술래귀가 등을 보일 때 다가가고, 몸이 떨리면 멈추세요. 들키지 않고 가까이 다가가 새 부적을 붙이면 승리합니다.
