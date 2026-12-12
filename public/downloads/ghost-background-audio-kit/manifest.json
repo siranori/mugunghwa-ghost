@@ -1,0 +1,42 @@
+{
+  "name": "Ghost Background Audio Kit",
+  "version": 1,
+  "basePath": "audio/",
+  "mobileStartRequirement": "Call start() from a user click or touch handler.",
+  "loop": {
+    "file": "ghost_ambient_loop.mp3",
+    "volume": 0.32,
+    "durationSeconds": 48
+  },
+  "categories": {
+    "raven": {
+      "files": ["eleven_raven_caws.mp3"],
+      "volume": 0.3,
+      "minDelayMs": 9000,
+      "maxDelayMs": 22000
+    },
+    "scream": {
+      "files": ["eleven_ghost_scream.mp3"],
+      "volume": 0.42,
+      "minDelayMs": 12000,
+      "maxDelayMs": 28000
+    },
+    "sobbing": {
+      "files": ["eleven_ghost_sobbing.mp3"],
+      "volume": 0.28,
+      "minDelayMs": 10000,
+      "maxDelayMs": 25000
+    },
+    "laugh": {
+      "files": ["eleven_ghost_laugh.mp3"],
+      "volume": 0.32,
+      "minDelayMs": 11000,
+      "maxDelayMs": 26000
+    }
+  },
+  "concurrencyPolicy": {
+    "differentCategoriesMayOverlap": true,
+    "maximumSimultaneousPerCategory": 1,
+    "scheduleNextAfterCurrentEnds": true
+  }
+}

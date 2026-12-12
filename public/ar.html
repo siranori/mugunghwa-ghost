@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="theme-color" content="#050505" />
+  <title>귀화鬼花 · 부적 AR</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script>
+    AFRAME.registerComponent('clip-player',{schema:{clip:{default:''},fade:{default:.12}},init(){this.mixer=null;this.action=null;this.model=null;this.el.addEventListener('model-loaded',e=>{this.model=e.detail.model;this.mixer=new THREE.AnimationMixer(this.model);this.playClip(this.data.clip)})},update(old){if(this.mixer&&old.clip!==this.data.clip)this.playClip(this.data.clip)},playClip(name){if(!this.model||!this.mixer||!name)return;const clip=THREE.AnimationClip.findByName(this.model.animations,name);if(!clip)return;const next=this.mixer.clipAction(clip);if(next===this.action&&next.isRunning())return;next.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(this.data.fade).play();if(this.action)this.action.fadeOut(this.data.fade);this.action=next},tick(t,dt){if(this.mixer)this.mixer.update(dt/1000)},remove(){this.mixer?.stopAllAction()}});
+  </script>
+  <style>
+    :root{color-scheme:dark;--red:#df2c34;--paper:#e7dfcc;--green:#c8f36b;--camera-zoom:1}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;touch-action:none}.ar-scene{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important}.ar-scene canvas{background:transparent!important}video{opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important}body>video,.ar-scene canvas{transform:scale(var(--camera-zoom))!important;transform-origin:50% 50%!important}.mindar-ui-overlay{display:none!important}
+    .overlay{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;background:radial-gradient(circle at 50% 42%,#25251f,#050605 68%)}.overlay.hidden{display:none}.sigil{font-family:serif;font-size:104px;line-height:.8;color:#641018;text-shadow:0 0 38px #3e0005}.kicker{font-size:10px;letter-spacing:.24em;color:#aaa394;margin:27px 0 10px}.overlay h1{font-family:serif;font-weight:500;font-size:44px;line-height:1.05;margin:0}.overlay h1 b{color:var(--red)}.intro-story{width:min(100%,360px);margin:16px 0 0;color:#c9c3b5;font-family:serif;font-size:12px;line-height:1.65;word-break:keep-all}.intro-story b{color:#f18a8e;font-weight:600}.rule{width:min(100%,360px);margin:16px 0 18px;padding:15px;border:1px solid #36362f;background:#090a09;text-align:left;font-size:12px;line-height:1.75}.rule b{color:#ef7378}.start{width:min(100%,360px);height:57px;border:0;background:var(--red);color:white;font-weight:800;font-size:15px}.start:disabled{opacity:.45}.fine{font-size:10px;color:#777970;margin-top:14px}
+    .hud{position:fixed;z-index:20;inset:0;pointer-events:none;display:none}.hud.on{display:block}.top{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 15px 42px;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;background:linear-gradient(#020302e8,transparent)}.top span{font-size:10px}.top strong{text-align:center;font-family:serif;font-size:15px;font-weight:500}.top span:last-child{text-align:right;color:#ef7175}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef323a;box-shadow:0 0 8px #ef323a;margin-right:5px}.phase{position:absolute;top:calc(238px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-width:150px;padding:10px 15px;border:1px solid rgba(255,255,255,.17);background:rgba(4,5,4,.72);backdrop-filter:blur(7px);text-align:center}.phase span{display:block;font-size:9px;letter-spacing:.18em;color:#a39e90}.phase strong{display:block;margin-top:3px;font-family:serif;font-size:22px}.phase.closed strong{color:var(--green)}.phase.twitch{border-color:#db992f;animation:warn .1s steps(2,end) infinite}.phase.open{border-color:var(--red);box-shadow:0 0 24px rgba(223,44,52,.24)}@keyframes warn{50%{transform:translateX(-50%) translate(2px,-1px)}}
+    .dialogue-window{position:absolute;z-index:3;top:calc(58px + env(safe-area-inset-top));left:20px;right:20px;min-height:158px;padding:10px 4px;text-shadow:0 2px 3px #000,0 0 10px #000,0 0 18px #000}.dialogue-window.hidden{display:none}.dialogue-head,.dialogue-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.dialogue-speaker{color:#f07478;font-family:serif;font-size:15px}.dialogue-score{color:#ffe8a8;font-size:12px}.dialogue-text{min-height:58px;margin:10px 0 8px;font-family:serif;font-size:17px;line-height:1.55;word-break:keep-all}.dialogue-status{font-size:10px;color:#d1cbbc}.speed-badge{font-size:10px;color:#e2efc4}.dialogue-countdown{position:absolute;inset:0;display:grid;place-items:center;font:700 88px/1 serif;color:var(--green);text-shadow:0 2px 5px #000,0 0 18px #000,0 0 30px rgba(200,243,107,.8);opacity:1;visibility:visible;contain:layout paint;transform:translateZ(0);will-change:opacity}.dialogue-countdown.hidden{opacity:0;visibility:hidden;pointer-events:none}@media(max-height:680px){.dialogue-window{min-height:135px}.dialogue-text{min-height:40px;font-size:15px}.phase{top:calc(214px + env(safe-area-inset-top))}}
+    .score-weather{position:absolute;z-index:4;top:29%;left:70%;width:120px;transform:translateX(-50%);text-align:center;font-size:58px;line-height:1;filter:drop-shadow(0 3px 6px #000);will-change:transform,filter}.score-weather.hidden{display:none}.score-weather.sun{animation:sunHover 1.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 9px #ffd65a) drop-shadow(0 0 22px rgba(255,210,75,.8))}.score-weather.storm{animation:stormShake 1.8s steps(2,end) infinite;filter:drop-shadow(0 4px 4px #000) drop-shadow(0 0 10px #6676a5)}.score-weather.storm:after{content:'⚡';position:absolute;left:52%;top:58%;font-size:42px;animation:lightning .9s steps(2,end) infinite}@keyframes sunHover{to{transform:translate(-50%,-7px) scale(1.08)}}@keyframes stormShake{48%{transform:translateX(-50%)}50%{transform:translateX(-54%)}52%{transform:translateX(-47%)}}@keyframes lightning{0%,62%,100%{opacity:0}64%,74%{opacity:1;filter:brightness(1.7)}}
+    .scan-hint{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);width:230px;text-align:center}.reticle{width:165px;aspect-ratio:4/3;margin:auto;border:1px solid rgba(207,236,145,.55);position:relative;box-shadow:0 0 0 16px rgba(207,236,145,.035)}.reticle:after{content:"";position:absolute;left:-15%;right:-15%;top:50%;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);animation:scan 1.8s ease-in-out infinite}@keyframes scan{0%,100%{transform:translateY(-45px)}50%{transform:translateY(45px)}}.scan-hint p{font-size:12px;color:#c9c5b9;margin-top:18px}.scan-hint.hidden{display:none}
+    .zoom-readout{position:absolute;right:14px;top:calc(118px + env(safe-area-inset-top));padding:7px 9px;border:1px solid rgba(255,255,255,.15);background:rgba(4,5,4,.64);font-size:10px;color:#cfc9bb;backdrop-filter:blur(6px)}
+    .bottom{position:absolute;left:16px;right:16px;bottom:calc(21px + env(safe-area-inset-bottom));padding:14px;background:rgba(4,5,4,.78);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(8px);transition:border-color .12s,box-shadow .12s}.bottom header{display:flex;justify-content:space-between;font-size:10px;margin-bottom:8px}.bar{height:5px;background:#302f2b;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9fc54d,var(--green));box-shadow:0 0 10px var(--green);transition:width .18s}.instruction{text-align:center;margin:10px 0 0;font-size:11px;color:#b7b2a5}.walking .bottom{border-color:rgba(200,243,107,.72);box-shadow:0 0 22px rgba(200,243,107,.13)}.shake{position:absolute;inset:0;background:#610008;opacity:0}.shake.hit{animation:hit .65s steps(2,end)}@keyframes hit{15%,50%{opacity:.68}30%,70%{opacity:0}}
+    .ending{background:radial-gradient(circle,#321014,#040504 70%)}.ending h2{font-family:serif;font-size:52px;line-height:1.02;margin:10px 0 26px}.ending p{font-size:11px;letter-spacing:.2em;color:#bfada7}.ending .start{pointer-events:auto}.ending.win{--ending-accent:#c8f36b;background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--ending-accent) 20%,#171b14),#040504 72%);justify-content:flex-start;padding-top:calc(22px + env(safe-area-inset-top));overflow-y:auto}.ending.win.cute{--ending-accent:#ffb9ab}.ending.win.sexy{--ending-accent:#ba496c}.ending.win.pure{--ending-accent:#bce7f5}.ending.win.gentle{--ending-accent:#b9c993}.ending.win p{color:var(--ending-accent)}.ending-portrait{display:none;width:min(68vw,290px);height:min(38vh,350px);margin:4px 0 0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 18px 23px #000);mask-image:linear-gradient(#000 82%,transparent 100%)}.ending.win .ending-portrait{display:block}.ending.win h2{font-size:34px;margin:-6px 0 4px;text-shadow:0 2px 13px #000}.ending-badge{display:none;padding:6px 10px;border:1px solid color-mix(in srgb,var(--ending-accent) 55%,transparent);border-radius:999px;color:var(--ending-accent);font-size:10px;letter-spacing:.16em}.ending.win .ending-badge{display:inline-flex}.ending-reason-label{display:none;margin:6px 0;color:var(--ending-accent);font-size:10px;letter-spacing:.16em}.ending.win .ending-reason-label{display:block}.ending-subtitle{width:min(100%,370px);max-height:22vh;overflow-y:auto;margin:0 0 14px!important;padding:12px 14px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.3);text-align:left;font-size:12px!important;letter-spacing:0!important;line-height:1.7;color:#e1dcd2!important;white-space:pre-line}.ending.win .start{flex:0 0 auto;height:50px}.ending.win.loading{justify-content:center;padding-top:26px;overflow:hidden}.ending.win.loading .ending-portrait,.ending.win.loading .ending-reason-label{display:none}.ending.win.loading h2{margin:18px 0 12px;font-size:35px;animation:endingPulse 1.1s ease-in-out infinite alternate}.ending.win.loading .ending-subtitle{width:min(100%,330px);border-color:rgba(200,243,107,.2);text-align:center;color:#d9ddcf!important}.ending.win.loading .start{visibility:hidden}@keyframes endingPulse{to{opacity:.55;transform:scale(.985)}}
+    .death-face-still{display:none}.ending.death{justify-content:flex-end;padding-bottom:calc(24px + env(safe-area-inset-bottom));background:#000;pointer-events:none;overflow:hidden}.ending.death #endingBadge,.ending.death #endingKicker,.ending.death #endingPortrait,.ending.death #endingTitle,.ending.death #endingReasonLabel,.ending.death #endingSubtitle{display:none!important}.ending.death .death-face-still{position:absolute;inset:0;display:block;background:#000;overflow:hidden}.ending.death.live,.ending.death.live .death-face-still{background:transparent}.death-freeze-frame{display:none;width:100%;height:100%;object-fit:cover;object-position:center}.ending.death.captured .death-freeze-frame{display:block}.ending.death .start{position:relative;z-index:2;height:46px;pointer-events:auto;background:#8d1018;box-shadow:0 4px 20px rgba(0,0,0,.72)}
+  </style>
+</head>
+<body>
+  <audio id="deathVoiceAudio" preload="auto" playsinline src="/assets/audio/ghost_death_laugh.mp3"></audio>
+  <audio id="deathScreamAudio" preload="auto" playsinline src="/assets/audio/eleven_ghost_scream.mp3"></audio>
+  <div id="intro" class="overlay">
+    <div class="sigil">鬼</div><p class="kicker">부적에 봉인된 술래</p><h1>뒤돌아선 귀신에게<br/><b>다가가라</b></h1>
+    <p class="intro-story">마을을 떠도는 저주를 끝내기 위해 퇴마사는 <b>부적 속 술래귀를 깨웠습니다.</b><br/>들키지 않고 다가가 새 부적을 붙여 술래귀를 승천시키세요.</p>
+    <div class="rule"><b>등을 보이면</b> 화면을 눌러 전진하세요.<br/><b>몸이 떨리면</b> 손을 떼고 멈추세요.<br/><b>귀신이 돌아봤을 때 움직이면</b> 죽습니다.<span id="aiDialogueGuide" hidden><br/><b>대화로 한을 풀어주세요.</b> 만족하면 빨라지고, 불만이면 느려집니다.</span></div>
+    <button id="start" class="start" disabled>귀신 깨우기</button><small class="fine">카메라로 부적을 비추세요. 안전한 평지에서 진행하세요.</small>
+  </div>
+  <div id="hud" class="hud">
+    <div class="top"><span><i class="dot"></i>LIVE</span><strong>무궁화鬼 피었습니다</strong><span id="trackingText">부적 탐색</span></div>
+    <section id="dialogueWindow" class="dialogue-window hidden" aria-live="polite">
+      <header class="dialogue-head"><strong id="dialogueSpeaker" class="dialogue-speaker">술래귀</strong><b id="dialogueScore" class="dialogue-score"></b></header>
+      <p id="dialogueText" class="dialogue-text">……</p>
+      <footer class="dialogue-foot"><span id="dialogueStatus" class="dialogue-status">귀신이 깨어나는 중</span><span id="speedBadge" class="speed-badge">이동 속도 · 보통</span></footer>
+      <div id="dialogueCountdown" class="dialogue-countdown hidden">5</div>
+    </section>
+    <div id="scoreWeather" class="score-weather hidden" aria-hidden="true"></div>
+    <div id="scanHint" class="scan-hint"><div class="reticle"></div><p>부적을 네모 안에 맞추세요</p></div>
+    <div id="zoomReadout" class="zoom-readout">핀치 줌 · 1.0×</div>
+    <div class="bottom"><header><span>퇴마사의 전진 거리</span><b id="progressText">0%</b></header><div class="bar"><i id="progressBar"></i></div><p id="instruction" class="instruction">부적을 찾는 중입니다</p></div>
+    <div id="hit" class="shake"></div>
+  </div>
+  <div id="ending" class="overlay ending hidden"><div class="death-face-still" aria-hidden="true"><img id="deathFreezeFrame" class="death-freeze-frame" alt="" /></div><span id="endingBadge" class="ending-badge"></span><p id="endingKicker"></p><img id="endingPortrait" class="ending-portrait" alt="저주에서 풀려난 술래귀의 정상 모습"/><h2 id="endingTitle"></h2><span id="endingReasonLabel" class="ending-reason-label">이 엔딩이 된 자세한 이유</span><p id="endingSubtitle" class="ending-subtitle"></p><button id="again" class="start">다시 봉인 풀기</button></div>
+
+  <a-scene id="scene" class="ar-scene" mindar-image="imageTargetSrc: /assets/talisman-target.mind; autoStart: false; maxTrack: 1; filterMinCF: 0.0005; filterBeta: 0.004; uiLoading: no; uiScanning: no; uiError: no" color-space="sRGB" renderer="colorManagement: true; alpha: true; antialias: true; premultipliedAlpha: false; preserveDrawingBuffer: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded>
+    <a-assets>
+      <a-asset-item id="heroModelAsset" src="/assets/exorcist-hero-rigged-walk.glb"></a-asset-item>
+      <a-asset-item id="ghostModelAsset" src="/assets/sulrae-ghost-rigged-mobile.glb"></a-asset-item>
+      <a-asset-item id="deathGhostModelAsset" src="/assets/sulrae-death-ghost-rigged.glb"></a-asset-item>
+      <a-asset-item id="crowAsset" src="/assets/flying-crow.glb"></a-asset-item>
+      <a-asset-item id="shamanTreeAsset" src="/assets/shaman-tree.glb"></a-asset-item>
+      <a-asset-item id="ginkgoAsset" src="/assets/haunted-ginkgo.glb"></a-asset-item>
+      <a-asset-item id="mourningPairAsset" src="/assets/mourning-pair.glb"></a-asset-item>
+      <a-asset-item id="jangguAsset" src="/assets/janggu-player.glb"></a-asset-item>
+      <a-asset-item id="swordDancerAsset" src="/assets/sword-dancer.glb"></a-asset-item>
+      <img id="talismanTexture" src="/assets/talisman-marker.png" />
+    </a-assets>
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-light type="ambient" color="#fff8e8" intensity="1.65"></a-light>
+    <a-light type="directional" color="#fff4dc" intensity="1.05" position="-1 1 2"></a-light>
+    <a-entity id="target" mindar-image-target="targetIndex: 0">
+      <a-plane src="#talismanTexture" position="0 0 -0.012" rotation="0 0 0" width="1" height="0.75" material="shader: flat; side: double"></a-plane>
+      <a-entity id="talismanWorld" rotation="0 0 0">
+        <a-entity class="lane-prop" data-lane="-1" position="0.30 -0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#shamanTreeAsset" rotation="0 15 0" scale="0.105 0.105 0.105"></a-gltf-model></a-entity></a-entity>
+
+        <a-entity class="lane-prop" data-lane="-1" position="0.20 -0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#ginkgoAsset" rotation="0 18 0" scale="0.085 0.085 0.085"></a-gltf-model></a-entity></a-entity>
+        <a-entity class="lane-prop" data-lane="-1" position="-0.10 -0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#ginkgoAsset" rotation="0 -22 0" scale="0.070 0.070 0.070"></a-gltf-model></a-entity></a-entity>
+        <a-entity class="lane-prop" data-lane="-1" position="0.06 -0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#ginkgoAsset" rotation="0 32 0" scale="0.090 0.090 0.090"></a-gltf-model></a-entity></a-entity>
+        <a-entity class="lane-prop" data-lane="1" position="0.10 0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#ginkgoAsset" rotation="0 -28 0" scale="0.080 0.080 0.080"></a-gltf-model></a-entity></a-entity>
+        <a-entity class="lane-prop" data-lane="1" position="0.27 0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#ginkgoAsset" rotation="0 12 0" scale="0.095 0.095 0.095"></a-gltf-model></a-entity></a-entity>
+
+        <a-entity class="lane-prop" data-lane="1" position="-0.30 0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#mourningPairAsset" rotation="0 90 0" scale="0.065 0.065 0.065"></a-gltf-model></a-entity></a-entity>
+        <a-entity class="lane-prop" data-lane="-1" position="-0.30 -0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#jangguAsset" rotation="0 -90 0" scale="0.070 0.070 0.070"></a-gltf-model></a-entity></a-entity>
+        <a-entity class="lane-prop" data-lane="1" position="-0.12 0.25 0.006"><a-entity rotation="90 0 0"><a-gltf-model src="#swordDancerAsset" rotation="0 90 0" scale="0.075 0.075 0.075"></a-gltf-model></a-entity></a-entity>
+
+        <a-entity id="crowPath" animation__fly="property: position; from: 0 -0.38 0.56; to: 0 0.38 0.56; dur: 5200; easing: linear; loop: true">
+          <a-entity animation__crowbob="property: position; from: 0 0 -0.006; to: 0 0 0.006; dur: 760; easing: easeInOutSine; dir: alternate; loop: true">
+            <a-entity rotation="90 0 0"><a-gltf-model src="#crowAsset" rotation="0 0 0" scale="0.070 0.070 0.070"></a-gltf-model></a-entity>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+      <a-entity id="hero" position="-0.44 0 -0.014" rotation="0 0 -90">
+        <a-gltf-model id="heroModel" src="#heroModelAsset" rotation="-90 180 0" scale="0.16 0.16 0.16" clip-player="clip: Idle_Brave; fade: .1"></a-gltf-model>
+      </a-entity>
+      <a-entity id="ghostFloat" position="0.32 0 0.012" animation__float="property: position; from: 0.32 0 0.012; to: 0.32 0 0.016; dur: 3000; easing: easeInOutSine; dir: alternate; loop: true">
+        <a-entity id="ghostStand" rotation="90 0 0">
+          <a-entity id="ghostTurn" rotation="0 180 0">
+            <a-entity id="ghost" position="0 0 0" rotation="0 0 0">
+              <a-gltf-model id="ghostModel" src="#ghostModelAsset" scale="0.28 0.28 0.28"></a-gltf-model>
+              <a-gltf-model id="deathGhostModel" src="#deathGhostModelAsset" scale="0.28 0.28 0.28" visible="false" clip-player="fade: .04"></a-gltf-model>
+            </a-entity>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+
+	  <script>
+	    const $=id=>document.getElementById(id), scene=$('scene'), camera=scene.querySelector('a-camera'), target=$('target'), talismanWorld=$('talismanWorld'), talismanPlane=target.querySelector('a-plane'), ghostFloat=$('ghostFloat'), ghostStand=$('ghostStand'), ghost=$('ghost'), ghostTurn=$('ghostTurn'), ghostModel=$('ghostModel'), deathGhostModel=$('deathGhostModel'), hero=$('hero'), heroModel=$('heroModel');
+	    const IS_LOCAL=location.hostname==='localhost'||location.hostname==='127.0.0.1',DEBUG_DEATH=IS_LOCAL&&new URLSearchParams(location.search).has('debug-death'),DEBUG_ENDING=IS_LOCAL&&new URLSearchParams(location.search).has('debug-ending');
+	    const ui={intro:$('intro'),hud:$('hud'),hint:$('scanHint'),tracking:$('trackingText'),instruction:$('instruction'),bar:$('progressBar'),progress:$('progressText'),hit:$('hit'),ending:$('ending'),deathFreeze:$('deathFreezeFrame'),endingKicker:$('endingKicker'),endingTitle:$('endingTitle'),endingBadge:$('endingBadge'),endingPortrait:$('endingPortrait'),endingReasonLabel:$('endingReasonLabel'),endingSubtitle:$('endingSubtitle'),zoom:$('zoomReadout'),dialogue:$('dialogueWindow'),dialogueSpeaker:$('dialogueSpeaker'),dialogueText:$('dialogueText'),dialogueScore:$('dialogueScore'),dialogueStatus:$('dialogueStatus'),dialogueCountdown:$('dialogueCountdown'),speedBadge:$('speedBadge'),scoreWeather:$('scoreWeather')};
+	    const ENDINGS={
+	      cute:{label:'엔딩 1',title:'다시 웃게 된<br/>술래',subtitle:'작은 방울 소리와 함께, 잊고 있던 환한 미소가 돌아왔습니다.',portrait:'/assets/endings/source/ending-cute-source.png',voice:'ghost_win_cute.mp3'},
+	      sexy:{label:'엔딩 2',title:'저주를 벗은<br/>여인',subtitle:'붉은 원한은 사라지고, 당당하고 매혹적인 본래의 모습만 남았습니다.',portrait:'/assets/endings/source/ending-sexy-source.png',voice:'ghost_win_sexy.mp3'},
+	      pure:{label:'엔딩 3',title:'눈처럼 맑은<br/>기억',subtitle:'흐린 기억이 걷히자, 하얀 옷자락과 고요한 미소가 되살아났습니다.',portrait:'/assets/endings/source/ending-pure-source.png',voice:'ghost_win_pure.mp3'},
+	      gentle:{label:'엔딩 4',title:'원한 끝의<br/>안식',subtitle:'마지막 원한까지 풀린 그녀가 따뜻한 눈빛으로 작별을 건넵니다.',portrait:'/assets/endings/source/ending-gentle-source.png',voice:'ghost_win_gentle.mp3'}
+	    };
+	    const requestedEnding=new URLSearchParams(location.search).get('ending');
+	    const chooseEnding=()=>requestedEnding&&ENDINGS[requestedEnding]?requestedEnding:selectedEnding;
+	    const preloadEndingModels=()=>Object.values(ENDINGS).forEach(data=>{const image=new Image();image.src=data.portrait});
+	    const AUDIO_BASE='/assets/audio/';
+		    const ambientAudio={
+		      loop:'ghost_ambient_loop.mp3',
+		      events:{
+		        death:'ghost_death_laugh.mp3',
+		        win:['ghost_win_cute.mp3','ghost_win_sexy.mp3','ghost_win_pure.mp3','ghost_win_gentle.mp3']
+		      },
+		      categories:{
+	        raven:{files:['eleven_raven_caws.mp3'],volume:.3,minDelay:9000,maxDelay:22000},
+	        scream:{files:['eleven_ghost_scream.mp3'],volume:.42,minDelay:12000,maxDelay:28000},
+	        sobbing:{files:['eleven_ghost_sobbing.mp3'],volume:.28,minDelay:10000,maxDelay:25000},
+	        laugh:{files:['eleven_ghost_laugh.mp3'],volume:.32,minDelay:11000,maxDelay:26000}
+	      },
+	      buffers:{},loopSource:null,loopGain:null,timers:{},active:{},running:false,loadPromise:null
+	    };
+	    const HERO_START=-.44,HERO_FINISH=.18,HERO_SPEED=.000042;
+    const EYE_A=new THREE.Vector3(-.07402,1.58201,.13833),EYE_B=new THREE.Vector3(-.10788,1.55253,.11381),FACE_LOCAL=new THREE.Vector3(-.091,1.567,.121),DEATH_EYE_A=new THREE.Vector3(-.043,1.59,.145),DEATH_EYE_B=new THREE.Vector3(.043,1.59,.145),DEATH_FACE_LOCAL=new THREE.Vector3(0,1.565,.14),MOUTH_LOCAL=new THREE.Vector3(0,1.49,.155);
+    const cameraWorld=new THREE.Vector3(),cameraLocal=new THREE.Vector3(),ghostOrigin=new THREE.Vector3(),originLocal=new THREE.Vector3(),cameraInTarget=new THREE.Vector3(),currentFace=new THREE.Vector3(),desiredFace=new THREE.Vector3(),camForward=new THREE.Vector3(),camUp=new THREE.Vector3(),basisX=new THREE.Vector3(),basisY=new THREE.Vector3(),basisZ=new THREE.Vector3();
+    const cameraQuat=new THREE.Quaternion(),parentQuat=new THREE.Quaternion(),faceQuat=new THREE.Quaternion(),faceBasis=new THREE.Matrix4();
+    const OPENING_LINES=[
+      '……누가 내 잠을 깨웠지? 퇴마사라면, 왜 이 봉인을 풀었는지 먼저 말해 봐.',
+      '부적 밖의 공기를 다시 맡는구나. 넌 내 한을 풀러 왔느냐, 아니면 또 나를 속이러 왔느냐?',
+      '또 한 명의 퇴마사가 왔군. 내 곁까지 올 용기가 있다면, 네가 온 이유부터 들려줘.',
+      '발소리가 들린다…… 나를 승천시키겠다고? 그 말을 믿어야 할 이유를 말해 봐.',
+      '오래 기다렸어. 하지만 아무나 믿지는 않아. 넌 왜 위험을 무릅쓰고 나를 깨웠지?',
+      '내 이름도 모르면서 봉인을 풀었구나. 좋아, 네 진심부터 시험해 보겠다. 왜 왔느냐?'
+    ];
+    const chooseOpeningLine=()=>{let previous=-1;try{previous=Number(localStorage.getItem('ghost-opening-index'))}catch(e){}const candidates=OPENING_LINES.map((_,index)=>index).filter(index=>index!==previous),index=candidates[Math.floor(Math.random()*candidates.length)];try{localStorage.setItem('ghost-opening-index',String(index))}catch(e){}return OPENING_LINES[index]};
+    const OPENING_GHOST=chooseOpeningLine();
+    const SILENCE_TEXT='……5초 동안 아무 말도 하지 못했다.';
+    const dialogueHistory=[];
+    let aiDialogueEnabled=false;
+    const loadGameConfig=async()=>{
+      try{
+        const response=await fetch('/api/game-config',{cache:'no-store',signal:AbortSignal.timeout?.(3000)});
+        if(response.ok)aiDialogueEnabled=(await response.json()).aiDialogueEnabled===true;
+      }catch(error){
+        aiDialogueEnabled=false;
+      }
+      $('aiDialogueGuide').hidden=!aiDialogueEnabled;
+    };
+    const gameConfigReady=loadGameConfig();
+    let tracking=false,recognized=false,playing=false,state='closed',stateTimer=0,startedAt=0,progress=0,raf=0,pressing=false,heroX=HERO_START,lastFrame=0,walkPhase=0,deathRush=false,selectedEnding='gentle';
+    let dialogueActive=false,dialogueStarted=false,voiceSource=null,openingVoicePromise=null,mediaRecorder=null,micStream=null,micReadyPromise=null,micPermissionRequested=false,liveRecognition=null,liveRecognitionTimer=0,countdownTimer=0,vadFrame=0,dialogueTurnBusy=false,pendingVictory=false,heroSpeedMultiplier=1,pendingSpeedMultiplier=1;
+    let deathVoiceElement=$('deathVoiceAudio'),deathScreamElement=$('deathScreamAudio'),deathVoiceLive=false,victoryVoiceElement=null,victoryVoiceLive=false;
+    let heroClip='Idle_Brave',visualMode='closed',ghostFacing='back';
+    const setHeroClip=clip=>{if(heroClip===clip)return;heroClip=clip;heroModel.setAttribute('clip-player','clip',clip)};
+    const setGhostGlow=open=>{const eyes=ghostModel.object3D.userData.redEyes;if(eyes)eyes.visible=open};
+    const setDeathFaceVisible=visible=>{const face=deathGhostModel.object3D.userData.deathFace;if(face)face.visible=visible};
+    const getDeathFaceWorld=targetVector=>{const anchor=deathGhostModel.object3D.userData.faceAnchor;if(anchor)return anchor.getWorldPosition(targetVector);targetVector.copy(DEATH_FACE_LOCAL);return deathGhostModel.object3D.localToWorld(targetVector)};
+    const getDeathMouthWorld=targetVector=>{const anchor=deathGhostModel.object3D.userData.mouthAnchor;if(anchor)return anchor.getWorldPosition(targetVector);targetVector.copy(MOUTH_LOCAL);return deathGhostModel.object3D.localToWorld(targetVector)};
+    const faceGhostToCamera=()=>{
+      if(deathRush||!camera.object3D)return;
+      camera.object3D.getWorldPosition(cameraWorld);ghostTurn.object3D.getWorldPosition(ghostOrigin);
+      cameraLocal.copy(cameraWorld);originLocal.copy(ghostOrigin);ghostStand.object3D.worldToLocal(cameraLocal);ghostStand.object3D.worldToLocal(originLocal);cameraLocal.sub(originLocal);cameraLocal.y=0;
+      if(cameraLocal.lengthSq()<1e-8)return;
+      ghostTurn.object3D.rotation.set(0,Math.atan2(cameraLocal.x,cameraLocal.z)+(ghostFacing==='front'?0:Math.PI),0);
+    };
+    const setEyes=(mode)=>{
+      const previous=visualMode,open=mode==='open';visualMode=mode;setGhostGlow(open);
+      ghost.removeAttribute('animation__sway');ghost.removeAttribute('animation__shift');ghost.setAttribute('position','0 0 0');ghost.setAttribute('rotation','0 0 0');ghostTurn.removeAttribute('animation__turn');ghostTurn.setAttribute('rotation','0 0 0');
+      if(mode==='open'){
+        ghostFacing='front';faceGhostToCamera();
+        return;
+      }
+      ghostFacing='back';faceGhostToCamera();
+      if(mode==='closed'){
+        ghost.setAttribute('animation__sway','property: rotation; from: 0 0 -0.8; to: 0 0 0.8; dur: 2600; dir: alternate; loop: true; easing: easeInOutSine');
+        return;
+      }
+      ghost.setAttribute('animation__sway','property: rotation; from: 0 0 -6; to: 0 0 6; dur: 130; dir: alternate; loop: true; easing: linear');
+      ghost.setAttribute('animation__shift','property: position; from: -0.018 0 0; to: 0.018 0 0; dur: 110; dir: alternate; loop: true; easing: linear');
+    };
+    const setState=(next)=>{
+      state=next;startedAt=performance.now();setEyes(next);
+      if(next==='closed'){heroSpeedMultiplier=pendingSpeedMultiplier;updateSpeedBadge(false);stateTimer=4200+Math.random()*1800;ui.instruction.textContent='화면을 누르고 있는 동안 전진합니다';tone(156,.11);}
+      if(next==='twitch'){stateTimer=900;ui.instruction.textContent='멈춰! 곧 돌아봅니다';navigator.vibrate?.([45,35,45]);tone(74,.55);}
+      if(next==='open'){stateTimer=2300+Math.random()*800;ui.instruction.textContent='움직이지 마세요';tone(45,.24);}
+    };
+	    const audioContext=()=>{const C=window.AudioContext||window.webkitAudioContext;return window._audio||(window._audio=new C())};
+	    const unlockAudio=async()=>{const c=audioContext();if(c.state==='suspended')await c.resume();if(!window._audioUnlocked){const source=c.createBufferSource();source.buffer=c.createBuffer(1,1,c.sampleRate);source.connect(c.destination);source.start(0);window._audioUnlocked=true}return c};
+	    const tone=(freq,dur)=>{try{const c=audioContext();const o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.075,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+dur)}catch(e){}};
+	    const randomBetween=(min,max)=>min+Math.random()*(max-min);
+	    const scatterScenery=()=>{
+	      const props=[...document.querySelectorAll('.lane-prop')],sides=props.map((_,index)=>index%2?-1:1).sort(()=>Math.random()-.5),placed=[];
+	      props.forEach((prop,index)=>{
+	        const side=sides[index];let point,attempts=0;
+	        do{point={x:randomBetween(-.44,.44),y:side*randomBetween(.18,.34)};attempts++}while(attempts<60&&placed.some(other=>Math.hypot(point.x-other.x,point.y-other.y)<.115));
+	        placed.push(point);prop.object3D.position.set(point.x,point.y,.006);
+	        const model=prop.querySelector('a-gltf-model'),src=model?.getAttribute('src');
+	        if(model&&['#mourningPairAsset','#jangguAsset','#swordDancerAsset'].includes(src))model.setAttribute('rotation',`0 ${side<0?-90:90} 0`);
+	      });
+	    };
+	    const loadHauntedAudio=()=>{
+	      if(ambientAudio.loadPromise)return ambientAudio.loadPromise;
+		      const c=audioContext(),files=[ambientAudio.loop,ambientAudio.events.death,...ambientAudio.events.win,...Object.values(ambientAudio.categories).flatMap(category=>category.files)];
+	      ambientAudio.loadPromise=Promise.allSettled(files.map(async file=>{
+	        const response=await fetch(AUDIO_BASE+file,{cache:'force-cache'});if(!response.ok)throw new Error(file+' '+response.status);
+	        ambientAudio.buffers[file]=await c.decodeAudioData(await response.arrayBuffer());
+	      })).then(results=>{const failed=results.filter(result=>result.status==='rejected');if(failed.length)console.warn('일부 음원을 불러오지 못했습니다.',failed)});
+	      return ambientAudio.loadPromise;
+	    };
+	    const scheduleCategory=(name,initial=false)=>{
+	      if(!ambientAudio.running)return;
+	      const category=ambientAudio.categories[name],delay=initial?randomBetween(3500,14000):randomBetween(category.minDelay,category.maxDelay);
+	      clearTimeout(ambientAudio.timers[name]);ambientAudio.timers[name]=setTimeout(()=>playCategory(name),delay);
+	    };
+		    const playCategory=name=>{
+	      if(!ambientAudio.running)return;
+	      if(ambientAudio.active[name]){scheduleCategory(name);return}
+	      const c=audioContext(),category=ambientAudio.categories[name],file=category.files[Math.floor(Math.random()*category.files.length)],buffer=ambientAudio.buffers[file];
+	      if(!buffer){scheduleCategory(name);return}
+	      const source=c.createBufferSource(),gain=c.createGain();source.buffer=buffer;gain.gain.value=category.volume;source.connect(gain).connect(c.destination);ambientAudio.active[name]=source;
+		      source.onended=()=>{if(ambientAudio.active[name]===source)delete ambientAudio.active[name];scheduleCategory(name)};source.start();
+		    };
+		    const playEventAudio=(file,volume=1)=>{
+		      const buffer=ambientAudio.buffers[file];if(!buffer)return;
+		      const c=audioContext();if(c.state==='suspended')c.resume();const source=c.createBufferSource(),gain=c.createGain();source.buffer=buffer;gain.gain.value=volume;source.connect(gain).connect(c.destination);source.start();
+		    };
+	    const primeDeathVoice=()=>{
+	      [[deathVoiceElement,1],[deathScreamElement,.78]].forEach(([element,volume])=>{element.load();element.muted=false;element.volume=0;const priming=element.play();priming?.then(()=>{if(!deathVoiceLive){element.pause();element.currentTime=0}element.volume=volume}).catch(()=>{element.volume=volume})})
+	    };
+	    const quietBackgroundForDeath=()=>{
+	      Object.values(ambientAudio.timers).forEach(clearTimeout);ambientAudio.timers={};
+	      Object.values(ambientAudio.active).forEach(source=>{try{source.stop()}catch(e){}});ambientAudio.active={};
+	      const gain=ambientAudio.loopGain,c=window._audio;if(gain&&c){gain.gain.cancelScheduledValues(c.currentTime);gain.gain.setTargetAtTime(.015,c.currentTime,.025)}
+	    };
+	    const playDeathVoice=()=>{
+	      quietBackgroundForDeath();
+	      deathVoiceLive=true;
+	      [[deathVoiceElement,1],[deathScreamElement,.78]].forEach(([element,volume])=>{element.pause();element.currentTime=0;element.muted=false;element.volume=volume;element.play()?.catch(()=>{})});
+	      setTimeout(()=>{unlockAudio().then(()=>{playEventAudio(ambientAudio.events.death,.72);playEventAudio('eleven_ghost_scream.mp3',.58)}).catch(()=>{})},110)
+	    };
+	    const primeVictoryVoice=()=>{
+	      if(!victoryVoiceElement){victoryVoiceElement=new Audio(AUDIO_BASE+ambientAudio.events.win[0]);victoryVoiceElement.preload='auto';victoryVoiceElement.playsInline=true}
+	      victoryVoiceElement.pause();victoryVoiceElement.currentTime=0;victoryVoiceElement.muted=true;victoryVoiceElement.preload='auto';victoryVoiceElement.load()
+	    };
+	    const playVictoryVoice=file=>{
+	      if(!victoryVoiceElement){victoryVoiceElement=new Audio();victoryVoiceElement.preload='auto';victoryVoiceElement.playsInline=true}
+	      victoryVoiceLive=true;victoryVoiceElement.pause();victoryVoiceElement.src=AUDIO_BASE+file;victoryVoiceElement.load();victoryVoiceElement.currentTime=0;victoryVoiceElement.muted=false;victoryVoiceElement.volume=1;
+	      const playback=victoryVoiceElement.play();playback?.catch(()=>{unlockAudio().then(()=>playEventAudio(file,1.08)).catch(()=>{})})
+	    };
+	    const startHauntedAudio=async()=>{
+	      if(ambientAudio.running)return;
+	      ambientAudio.running=true;
+	      try{
+	        const c=await unlockAudio();await loadHauntedAudio();if(!ambientAudio.running)return;if(!ambientAudio.buffers[ambientAudio.loop])throw new Error('배경 음원이 준비되지 않았습니다.');
+	        const source=c.createBufferSource(),gain=c.createGain();source.buffer=ambientAudio.buffers[ambientAudio.loop];source.loop=true;gain.gain.value=.38;source.connect(gain).connect(c.destination);source.start();ambientAudio.loopSource=source;ambientAudio.loopGain=gain;
+	        setTimeout(()=>ambientAudio.running&&playEventAudio('eleven_raven_caws.mp3',.24),700);Object.keys(ambientAudio.categories).forEach(name=>scheduleCategory(name,true));
+	      }catch(error){ambientAudio.running=false;console.warn('공포 사운드를 불러오지 못했습니다.',error)}
+	    };
+	    const stopHauntedAudio=()=>{
+	      ambientAudio.running=false;Object.values(ambientAudio.timers).forEach(clearTimeout);ambientAudio.timers={};
+	      Object.values(ambientAudio.active).forEach(source=>{try{source.stop()}catch(e){}});ambientAudio.active={};
+	      try{ambientAudio.loopSource?.stop()}catch(e){}ambientAudio.loopSource=null;ambientAudio.loopGain=null;
+	    };
+	    const duckHauntedAudio=duck=>{const gain=ambientAudio.loopGain,c=window._audio;if(gain&&c)gain.gain.setTargetAtTime(duck?.09:.38,c.currentTime,.08)};
+    const scoreToSpeed=score=>score>=4?1.18:score===3?1:score>=1?.78:.65;
+    const speedLabel=value=>value>1?'빠름':value<1?'느림':'보통';
+    const updateSpeedBadge=pending=>{ui.speedBadge.textContent=(pending?'다음 턴 속도 · ':'이동 속도 · ')+speedLabel(pending?pendingSpeedMultiplier:heroSpeedMultiplier)};
+    const showDialogue=(role,text,score=null)=>{
+      ui.dialogue.classList.remove('hidden');ui.dialogueSpeaker.textContent=role==='player'?'나':'술래귀';ui.dialogueSpeaker.style.color=role==='player'?'#c8f36b':'#f07478';ui.dialogueText.textContent=text;ui.dialogueScore.textContent=Number.isInteger(score)?score+' / 5점':'';
+    };
+    const setDialogueStatus=text=>{ui.dialogueStatus.textContent=text};
+    const setScoreWeather=score=>{const mode=score>=4?'sun':score>=1&&score<=2?'storm':'';ui.scoreWeather.className='score-weather '+(mode||'hidden');ui.scoreWeather.textContent=mode==='sun'?'☀️':mode==='storm'?'🌩️':''};
+    const hasLiveMic=()=>micStream?.active&&micStream.getAudioTracks().some(track=>track.readyState==='live');
+    const prepareMicrophone=()=>{
+      if(hasLiveMic())return Promise.resolve(micStream);if(micReadyPromise)return micReadyPromise;if(micPermissionRequested||!navigator.mediaDevices?.getUserMedia)return Promise.resolve(null);micPermissionRequested=true;
+      micReadyPromise=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(stream=>{micStream=stream;stream.getAudioTracks().forEach(track=>track.addEventListener('ended',()=>{if(micStream===stream)micStream=null},{once:true}));return stream}).catch(error=>{console.warn('마이크를 준비하지 못했습니다.',error);return null}).finally(()=>{micReadyPromise=null});return micReadyPromise
+    };
+    const recorderMimeType=()=>['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported?.(type))||'';
+    const audioExtension=mime=>mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':mime.includes('wav')?'wav':'webm';
+    const beginCountdown=(seconds=7)=>{showDialogue('player','지금 말하세요…');setDialogueStatus('듣고 있습니다 · 말을 마치면 바로 전송합니다');ui.dialogue.classList.add('listening');ui.dialogueCountdown.textContent=String(seconds);requestAnimationFrame(()=>ui.dialogueCountdown.classList.remove('hidden'));let remaining=seconds;clearInterval(countdownTimer);countdownTimer=setInterval(()=>{remaining-=1;if(remaining>0)ui.dialogueCountdown.textContent=String(remaining)},1000)};
+    const endCountdown=()=>{clearInterval(countdownTimer);countdownTimer=0;ui.dialogueCountdown.classList.add('hidden');ui.dialogue.classList.remove('listening');duckHauntedAudio(false)};
+    const stopDialogue=()=>{
+      dialogueActive=false;endCountdown();ui.scoreWeather.className='score-weather hidden';
+      cancelAnimationFrame(vadFrame);vadFrame=0;dialogueTurnBusy=false;pendingVictory=false;
+      clearTimeout(liveRecognitionTimer);liveRecognitionTimer=0;if(liveRecognition){try{liveRecognition.abort()}catch(e){}liveRecognition=null}
+      if(mediaRecorder&&mediaRecorder.state!=='inactive')try{mediaRecorder.stop()}catch(e){}mediaRecorder=null;
+      micStream?.getTracks().forEach(track=>track.stop());micStream=null;
+      if(voiceSource){try{voiceSource.stop()}catch(e){}voiceSource=null}
+      window.speechSynthesis?.cancel?.();
+    };
+    const speakWithBrowser=text=>new Promise(resolve=>{if(!('speechSynthesis' in window)){resolve();return}let settled=false;const finish=()=>{if(settled)return;settled=true;resolve()},utterance=new SpeechSynthesisUtterance(text);utterance.lang='ko-KR';utterance.rate=1.02;utterance.pitch=.72;utterance.volume=1;utterance.onend=finish;utterance.onerror=finish;speechSynthesis.cancel();speechSynthesis.speak(utterance);setTimeout(finish,Math.max(4500,text.length*260))});
+    const loadGhostVoice=async text=>{const response=await fetch('/api/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});if(!response.ok)throw new Error('tts');return audioContext().decodeAudioData(await response.arrayBuffer())};
+    const speakGhost=async(text,onStart=()=>{},preparedVoice=null)=>{
+      if(!dialogueActive)return;duckHauntedAudio(true);let started=false;const start=()=>{if(started)return;started=true;onStart()};
+      try{const buffer=await(preparedVoice||loadGhostVoice(text));if(!buffer)throw new Error('tts');if(!dialogueActive)return;const c=await unlockAudio();start();await new Promise(resolve=>{const gain=c.createGain();gain.gain.value=1.35;voiceSource=c.createBufferSource();voiceSource.buffer=buffer;voiceSource.connect(gain).connect(c.destination);voiceSource.onended=resolve;voiceSource.start()});voiceSource=null}catch(error){if(dialogueActive){start();await speakWithBrowser(text)}}finally{duckHauntedAudio(false)}
+    };
+    const transcribeAudio=async blob=>{
+      if(!blob||blob.size<500)return SILENCE_TEXT;const mime=(blob.type||'audio/webm').toLowerCase(),form=new FormData();form.append('audio',blob,'answer.'+audioExtension(mime));const response=await fetch('/api/transcribe',{method:'POST',body:form});if(response.status===422)return SILENCE_TEXT;if(!response.ok)throw new Error('transcribe');const data=await response.json();return data.text?.trim()||SILENCE_TEXT;
+    };
+    const completeDialogueTurn=()=>{dialogueTurnBusy=false;if(pendingVictory){pendingVictory=false;finish(true);return}if(dialogueActive)startPlayerTurn()};
+    const processPlayerAnswer=async answer=>{
+      if(!dialogueActive)return;await unlockAudio();await startHauntedAudio();showDialogue('player',answer);setDialogueStatus('귀신이 네 말을 헤아리는 중');const previous=dialogueHistory.slice();dialogueHistory.push({role:'player',text:answer});
+      try{const response=await fetch('/api/game-dialogue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer,history:previous})});if(!response.ok)throw new Error('dialogue');const result=await response.json();if(!dialogueActive)return;pendingSpeedMultiplier=scoreToSpeed(result.score);updateSpeedBadge(true);setScoreWeather(result.score);dialogueHistory.push({role:'ghost',text:result.ghostReply});showDialogue('ghost',result.ghostReply,result.score);setDialogueStatus('귀신이 대답합니다');await speakGhost(result.ghostReply,()=>setDialogueStatus(result.feedback));if(dialogueActive)completeDialogueTurn()}
+      catch(error){if(!dialogueActive)return;dialogueTurnBusy=false;if(pendingVictory){pendingVictory=false;finish(true);return}setDialogueStatus('대화 연결이 흔들렸습니다 · 다시 듣는 중');setTimeout(()=>dialogueActive&&startPlayerTurn(),900)}
+    };
+    const startLiveTranscript=()=>{
+      const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition)return{getText:()=>'',stop:()=>{}};
+      const recognition=new Recognition();let heard='',stopped=false;liveRecognition=recognition;recognition.lang='ko-KR';recognition.continuous=true;recognition.interimResults=true;
+      recognition.onresult=event=>{heard=Array.from(event.results).map(result=>result[0]?.transcript||'').join(' ').trim();showDialogue('player',heard||'지금 말하세요…');setDialogueStatus('실시간 자막 · 원본 음성도 함께 듣고 있습니다')};
+      recognition.onerror=event=>{if(event.error==='not-allowed'||event.error==='service-not-allowed')setDialogueStatus('음성 인식 권한을 확인해주세요')};
+      recognition.onend=()=>{if(liveRecognition===recognition)liveRecognition=null};
+      try{recognition.start()}catch(e){liveRecognition=null}
+      return{getText:()=>heard,stop:()=>{if(stopped)return;stopped=true;if(liveRecognition===recognition)liveRecognition=null;try{recognition.stop()}catch(e){}}}
+    };
+    const recordPlayerTurn=async stream=>{
+      const live=startLiveTranscript(),chunks=[],mime=recorderMimeType();let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){recorder=new MediaRecorder(stream)}mediaRecorder=recorder;
+      const recordedType=recorder.mimeType||mime||'audio/webm',c=audioContext(),source=c.createMediaStreamSource(stream),analyser=c.createAnalyser(),samples=new Float32Array(512);analyser.fftSize=512;source.connect(analyser);
+      let stopped=false,speechStarted=false,lastVoiceAt=0,noiseFloor=.01;const began=performance.now();
+      const cleanup=()=>{cancelAnimationFrame(vadFrame);vadFrame=0;live.stop();try{source.disconnect()}catch(e){}try{analyser.disconnect()}catch(e){}};
+      const stopRecording=()=>{if(stopped)return;stopped=true;cleanup();if(recorder.state==='recording'){try{recorder.requestData()}catch(e){}recorder.stop()}};
+      recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
+      recorder.onstop=async()=>{cleanup();endCountdown();if(mediaRecorder===recorder)mediaRecorder=null;if(!dialogueActive)return;setDialogueStatus('OpenAI가 원본 음성을 읽는 중…');const blob=new Blob(chunks,{type:recordedType}),browserText=live.getText();try{const transcript=await transcribeAudio(blob);await processPlayerAnswer(transcript===SILENCE_TEXT&&browserText?browserText:transcript)}catch(error){await processPlayerAnswer(browserText||SILENCE_TEXT)}};
+      recorder.start(200);beginCountdown(7);
+      const monitor=now=>{if(stopped||!dialogueActive)return;analyser.getFloatTimeDomainData(samples);let sum=0;for(const value of samples)sum+=value*value;const rms=Math.sqrt(sum/samples.length),threshold=Math.max(.022,Math.min(.06,noiseFloor*2.5));if(!speechStarted)noiseFloor=Math.min(.024,noiseFloor*.96+rms*.04);if(rms>threshold){speechStarted=true;lastVoiceAt=now;setDialogueStatus('듣고 있습니다 · 말을 마치면 바로 전송합니다')}if((speechStarted&&now-lastVoiceAt>700&&now-began>850)||now-began>=7000){stopRecording();return}vadFrame=requestAnimationFrame(monitor)};vadFrame=requestAnimationFrame(monitor)
+    };
+    const startPlayerTurn=async()=>{
+      if(!dialogueActive||dialogueTurnBusy)return;dialogueTurnBusy=true;duckHauntedAudio(true);setDialogueStatus('마이크 준비 중…');
+      try{const stream=await prepareMicrophone();if(!dialogueActive)return;if(!stream){dialogueTurnBusy=false;beginCountdown(7);setDialogueStatus('마이크 권한을 확인해주세요');setTimeout(()=>{endCountdown();if(dialogueActive){dialogueTurnBusy=true;processPlayerAnswer(SILENCE_TEXT)}},7000);return}if(!window.MediaRecorder){const live=startLiveTranscript();beginCountdown(7);liveRecognitionTimer=setTimeout(()=>{live.stop();endCountdown();processPlayerAnswer(live.getText()||SILENCE_TEXT)},7000);return}await recordPlayerTurn(stream)}
+      catch(error){dialogueTurnBusy=false;endCountdown();setDialogueStatus('마이크를 시작하지 못했습니다 · 권한을 확인해주세요');setTimeout(()=>dialogueActive&&startPlayerTurn(),1200)}
+    };
+    const beginDialogue=async()=>{dialogueActive=true;dialogueHistory.length=0;dialogueHistory.push({role:'ghost',text:OPENING_GHOST});updateSpeedBadge(false);showDialogue('ghost','……');setDialogueStatus('귀신이 깨어나는 중…');await speakGhost(OPENING_GHOST,()=>{showDialogue('ghost',OPENING_GHOST);setDialogueStatus('귀신이 말하고 있습니다')},openingVoicePromise);openingVoicePromise=null;if(dialogueActive)startPlayerTurn()};
+    const setPressing=value=>{if(value)unlockAudio().catch(()=>{});pressing=value;document.body.classList.toggle('walking',value&&playing&&tracking&&state==='closed')};
+    const lockDeathFaceFrame=cam=>new Promise(resolve=>{
+      const player=deathGhostModel.components['clip-player'];if(player?.mixer)player.mixer.timeScale=0;if(player?.action)player.action.paused=true;
+      if(ghostFloat.object3D.parent!==cam)cam.attach(ghostFloat.object3D);
+      ghostFloat.object3D.scale.setScalar(2);
+      const deathFace=deathGhostModel.object3D.userData.deathFace;if(deathFace){deathFace.scale.set(1.08,1,1);deathFace.rotation.z=0}
+      const redEyes=deathGhostModel.object3D.userData.redEyes;if(redEyes)redEyes.children.forEach(child=>{if(child.isMesh)child.scale.setScalar(1.8)});
+      const alignFace=()=>{cam.updateMatrixWorld(true);ghostFloat.object3D.updateMatrixWorld(true);getDeathFaceWorld(currentFace);cameraLocal.copy(currentFace);cam.worldToLocal(cameraLocal);ghostFloat.object3D.position.add(new THREE.Vector3(0,0,-.48).sub(cameraLocal));ghostFloat.object3D.updateMatrixWorld(true)};
+      talismanWorld.object3D.visible=false;talismanPlane.object3D.visible=false;hero.object3D.visible=false;ghostFloat.object3D.visible=true;deathGhostModel.object3D.visible=true;
+      ui.hud.classList.remove('on');alignFace();requestAnimationFrame(()=>{alignFace();requestAnimationFrame(async()=>{try{const frame=scene.canvas?.toDataURL('image/png');if(frame&&frame!=='data:,'){ui.deathFreeze.src=frame;await ui.deathFreeze.decode?.().catch(()=>{});ui.deathFreeze.dataset.ready='1'}}catch(error){console.warn('사망 프레임 고정 실패',error)}resolve()})})
+    });
+    const rushGhost=()=>new Promise(resolve=>{
+      deathRush=true;ghostFacing='front';ghost.removeAttribute('animation__sway');ghost.removeAttribute('animation__shift');ghostFloat.removeAttribute('animation__float');
+      ghostTurn.object3D.rotation.set(0,0,0);ghostModel.object3D.visible=false;deathGhostModel.setAttribute('clip-player','clip','Zombie_Scream');deathGhostModel.object3D.visible=true;setGhostGlow(false);setDeathFaceVisible(true);target.object3D.updateMatrixWorld(true);getDeathMouthWorld(currentFace);const startFace=currentFace.clone(),began=performance.now(),cam=camera.getObject3D('camera')||camera.object3D;
+      const step=now=>{
+        const t=Math.min(1,(now-began)/620),e=1-Math.pow(1-t,4);cam.getWorldPosition(cameraWorld);cam.getWorldQuaternion(cameraQuat);camForward.set(0,0,-1).applyQuaternion(cameraQuat).normalize();desiredFace.copy(cameraWorld).addScaledVector(camForward,.34);desiredFace.y-=.11;desiredFace.lerpVectors(startFace,desiredFace,e);
+        basisZ.copy(cameraWorld).sub(desiredFace).normalize();camUp.set(0,1,0).applyQuaternion(cameraQuat).normalize();basisX.crossVectors(camUp,basisZ).normalize();basisY.crossVectors(basisZ,basisX).normalize();faceBasis.makeBasis(basisX,basisY,basisZ);faceQuat.setFromRotationMatrix(faceBasis);deathGhostModel.object3D.parent.getWorldQuaternion(parentQuat);deathGhostModel.object3D.quaternion.copy(parentQuat.invert().multiply(faceQuat));
+        const deathFace=deathGhostModel.object3D.userData.deathFace;if(deathFace){const bite=Math.sin(t*Math.PI*7);deathFace.scale.set(1+.12*Math.max(0,bite),.58+.72*Math.abs(bite),1);deathFace.rotation.z=Math.sin(t*Math.PI*9)*.035}
+        const redEyes=deathGhostModel.object3D.userData.redEyes;if(redEyes){const pulse=1.5+Math.sin(t*Math.PI*12)*.7;redEyes.children.forEach(child=>{if(child.isMesh)child.scale.setScalar(pulse)})}
+        ghostFloat.object3D.scale.setScalar(THREE.MathUtils.lerp(1,1.85,e));target.object3D.updateMatrixWorld(true);getDeathMouthWorld(currentFace);cameraInTarget.copy(currentFace);target.object3D.worldToLocal(cameraInTarget);const destinationLocal=desiredFace.clone();target.object3D.worldToLocal(destinationLocal);ghostFloat.object3D.position.add(destinationLocal.sub(cameraInTarget));
+        if(t<1)requestAnimationFrame(step);else lockDeathFaceFrame(cam).then(resolve)
+      };requestAnimationFrame(step);
+    });
+	    const die=()=>{if(!playing)return;playing=false;stopDialogue();setPressing(false);let ended=false;const end=()=>{if(ended)return;ended=true;finish(false)};rushGhost().then(()=>setTimeout(end,100));playDeathVoice();ui.hit.classList.add('hit');navigator.vibrate?.([120,50,300]);tone(38,.8);setTimeout(end,DEBUG_DEATH?3000:1500)};
+		    const showVictoryLoading=()=>{ui.ending.className='overlay ending win loading';ui.endingKicker.textContent='저주가 풀렸습니다';ui.endingBadge.textContent='마지막 기억을 읽는 중';ui.endingPortrait.removeAttribute('src');ui.endingTitle.innerHTML='당신의 결말을<br/>불러오는 중';ui.endingReasonLabel.style.display='none';ui.endingSubtitle.textContent='나눈 대화를 바탕으로 엔딩과 그 이유를 정하고 있습니다.';ui.ending.classList.remove('hidden')};
+		    const showVictoryCard=(data,endingResult)=>{ui.ending.className='overlay ending win '+selectedEnding;ui.endingKicker.textContent=aiDialogueEnabled?'저주가 풀렸습니다 · 대화가 만든 결말':'저주가 풀렸습니다';ui.endingBadge.textContent=data.label;ui.endingPortrait.src=data.portrait;ui.endingTitle.innerHTML=data.title;ui.endingReasonLabel.style.display='';ui.endingSubtitle.textContent=endingResult?.reason||data.subtitle;ui.ending.classList.remove('hidden')};
+		    const showRestoredGhost=endingResult=>{
+		      selectedEnding=chooseEnding();const data=ENDINGS[selectedEnding];setGhostGlow(false);setDeathFaceVisible(false);ui.hud.classList.remove('on');
+		      ghost.removeAttribute('animation__sway');ghost.removeAttribute('animation__shift');ghostTurn.removeAttribute('animation__turn');ghostFloat.removeAttribute('animation__float');hero.object3D.visible=false;ghostFloat.object3D.visible=false;ghost.object3D.visible=false;ghostModel.object3D.visible=false;deathGhostModel.object3D.visible=false;
+		      playVictoryVoice(data.voice);showVictoryCard(data,endingResult)
+		    };
+		    const resolveEnding=async()=>{if(requestedEnding&&ENDINGS[requestedEnding])return{ending:requestedEnding};if(!aiDialogueEnabled)return{ending:'gentle'};try{const response=await fetch('/api/game-ending',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({history:dialogueHistory.map(({role,text})=>({role,text}))})});if(!response.ok)throw new Error('ending');return await response.json()}catch(error){return{ending:'gentle',farewell:ENDINGS.gentle.subtitle}}};
+		    const finish=async win=>{cancelAnimationFrame(raf);setHeroClip('Idle_Brave');document.body.classList.remove('walking');stopDialogue();setPressing(false);stopHauntedAudio();if(win){ui.hud.classList.remove('on');hero.object3D.visible=false;ghostFloat.object3D.visible=false;ghost.object3D.visible=false;ghostModel.object3D.visible=false;deathGhostModel.object3D.visible=false;if(aiDialogueEnabled)showVictoryLoading();const result=await resolveEnding();selectedEnding=ENDINGS[result.ending]?result.ending:'gentle';showRestoredGhost(result);return}ui.hud.classList.remove('on');const captured=ui.deathFreeze.dataset.ready==='1';ghostFloat.object3D.visible=!captured;deathGhostModel.object3D.visible=!captured;ui.ending.className='overlay ending death '+(captured?'captured':'live');ui.ending.style.backgroundImage='none';ui.endingKicker.textContent='';ui.endingTitle.textContent='';ui.endingBadge.textContent='';ui.endingPortrait.removeAttribute('src');ui.endingReasonLabel.style.display='none';ui.endingSubtitle.textContent='';ui.ending.classList.remove('hidden')};
+    const gameLoop=(now)=>{
+      if(!playing)return;
+      const dt=Math.min(50,lastFrame?now-lastFrame:16);lastFrame=now;
+      const moving=tracking&&pressing&&state==='closed';
+      faceGhostToCamera();
+      document.body.classList.toggle('walking',moving);
+      setHeroClip(moving?'Walk_Forward':'Idle_Brave');
+      if(moving){heroX=Math.min(HERO_FINISH,heroX+HERO_SPEED*heroSpeedMultiplier*dt);walkPhase+=dt*.022}
+      hero.object3D.position.set(heroX,0,-.014);
+      progress=Math.min(100,Math.max(0,(heroX-HERO_START)/(HERO_FINISH-HERO_START)*100));ui.bar.style.width=progress+'%';ui.progress.textContent=Math.round(progress)+'%';
+      if(progress>=100){playing=false;setHeroClip('Idle_Brave');document.body.classList.remove('walking');if(dialogueTurnBusy){pendingVictory=true;setPressing(false);ui.instruction.textContent='귀신의 마지막 대답을 기다리는 중입니다';return}finish(true);return}
+      if(tracking&&state==='open'&&now-startedAt>180&&pressing){die();return}
+      if(now-startedAt>=stateTimer){if(state==='closed')setState('twitch');else if(state==='twitch')setState('open');else setState('closed')}
+      raf=requestAnimationFrame(gameLoop);
+    };
+    target.addEventListener('targetFound',()=>{tracking=true;recognized=true;ui.hint.classList.add('hidden');ui.tracking.textContent='귀신 감지';if(aiDialogueEnabled&&!dialogueStarted&&!deathRush){dialogueStarted=true;beginDialogue()}if(!playing&&!deathRush){playing=true;heroX=HERO_START;lastFrame=0;walkPhase=0;progress=0;setState('closed');raf=requestAnimationFrame(gameLoop)}});
+    target.addEventListener('targetLost',()=>{tracking=false;setPressing(false);if(!recognized)ui.hint.classList.remove('hidden');ui.tracking.textContent='놓침';ui.instruction.textContent='부적을 다시 비추면 이어서 진행합니다'});
+    let zoom=1,pinchStart=0,zoomStart=1;
+    const pinchDistance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+    const applyZoom=value=>{zoom=Math.min(3,Math.max(1,value));document.documentElement.style.setProperty('--camera-zoom',zoom.toFixed(3));ui.zoom.textContent='핀치 줌 · '+zoom.toFixed(1)+'×'};
+    window.addEventListener('touchstart',e=>{if(e.touches.length===2){setPressing(false);pinchStart=pinchDistance(e.touches);zoomStart=zoom;e.preventDefault()}else if(e.touches.length===1&&playing&&tracking){setPressing(true);e.preventDefault()}},{passive:false});
+    window.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStart){setPressing(false);applyZoom(zoomStart*pinchDistance(e.touches)/pinchStart);e.preventDefault()}},{passive:false});
+    window.addEventListener('touchend',e=>{setPressing(false);if(e.touches.length<2)pinchStart=0},{passive:true});
+    window.addEventListener('touchcancel',()=>setPressing(false),{passive:true});
+    window.addEventListener('mousedown',()=>{if(playing&&tracking)setPressing(true)});window.addEventListener('mouseup',()=>setPressing(false));window.addEventListener('blur',()=>setPressing(false));
+    ghostModel.addEventListener('model-loaded',e=>{
+      const eyes=new THREE.Group(),geometry=new THREE.SphereGeometry(.014,10,8),material=new THREE.MeshBasicMaterial({color:0xff0715,toneMapped:false,depthTest:true,depthWrite:false});
+      [EYE_A,EYE_B].forEach(position=>{const eye=new THREE.Mesh(geometry,material);eye.position.copy(position);eyes.add(eye)});const glow=new THREE.PointLight(0xff0715,2.4,.75,2);glow.position.copy(FACE_LOCAL);eyes.add(glow);e.detail.model.add(eyes);ghostModel.object3D.userData.redEyes=eyes;
+      setEyes(state)
+    });
+    deathGhostModel.addEventListener('model-loaded',e=>{
+      const eyes=new THREE.Group(),geometry=new THREE.SphereGeometry(.012,10,8),material=new THREE.MeshBasicMaterial({color:0xff0715,toneMapped:false,depthTest:false,depthWrite:false});[DEATH_EYE_A,DEATH_EYE_B].forEach(position=>{const eye=new THREE.Mesh(geometry,material);eye.position.copy(position);eye.renderOrder=22;eyes.add(eye)});const glow=new THREE.PointLight(0xff0715,2.8,.8,2);glow.position.copy(DEATH_FACE_LOCAL);eyes.add(glow);e.detail.model.add(eyes);deathGhostModel.object3D.userData.redEyes=eyes;
+      const deathFace=new THREE.Group(),mouthShape=new THREE.Shape();mouthShape.moveTo(-.095,.012);mouthShape.quadraticCurveTo(0,-.04,.095,.012);mouthShape.quadraticCurveTo(.075,.08,0,.09);mouthShape.quadraticCurveTo(-.075,.08,-.095,.012);const mouth=new THREE.Mesh(new THREE.ShapeGeometry(mouthShape,12),new THREE.MeshBasicMaterial({color:0x030000,toneMapped:false,side:THREE.DoubleSide,depthTest:false}));mouth.renderOrder=20;deathFace.add(mouth);
+      const toothMaterial=new THREE.MeshBasicMaterial({color:0xd8d0bd,toneMapped:false,side:THREE.DoubleSide,depthTest:false});[-.064,-.032,0,.032,.064].forEach((x,index)=>{const toothShape=new THREE.Shape();toothShape.moveTo(-.012,.018);toothShape.lineTo(.012,.018);toothShape.lineTo(index%2?0:-.003,-.018);toothShape.closePath();const upper=new THREE.Mesh(new THREE.ShapeGeometry(toothShape),toothMaterial);upper.position.set(x,.052,.002);upper.renderOrder=21;deathFace.add(upper);const lower=upper.clone();lower.rotation.z=Math.PI;lower.position.set(x,.005,.002);deathFace.add(lower)});deathFace.position.copy(MOUTH_LOCAL);deathFace.visible=false;e.detail.model.add(deathFace);const faceAnchor=new THREE.Object3D(),mouthAnchor=new THREE.Object3D();faceAnchor.position.copy(DEATH_FACE_LOCAL);mouthAnchor.position.copy(MOUTH_LOCAL);e.detail.model.add(faceAnchor);e.detail.model.add(mouthAnchor);e.detail.model.updateMatrixWorld(true);const head=e.detail.model.getObjectByName('Head');if(head){head.attach(eyes);head.attach(deathFace);head.attach(faceAnchor);head.attach(mouthAnchor)}deathGhostModel.object3D.userData.deathFace=deathFace;deathGhostModel.object3D.userData.faceAnchor=faceAnchor;deathGhostModel.object3D.userData.mouthAnchor=mouthAnchor;deathGhostModel.object3D.visible=false;if(DEBUG_DEATH){ui.intro.classList.add('hidden');ui.hud.classList.add('on');target.removeAttribute('mindar-image-target');target.object3D.visible=true;target.object3D.position.set(0,0,-1);setTimeout(()=>{playing=true;die()},650)}
+    });
+    scene.addEventListener('loaded',()=>{scatterScenery();preloadEndingModels();$('start').disabled=false;if(DEBUG_ENDING){ui.intro.classList.add('hidden');ui.hud.classList.remove('on');target.removeAttribute('mindar-image-target');target.object3D.visible=true;target.object3D.position.set(0,0,-1);setTimeout(()=>finish(true),250)}});
+	    $('start').addEventListener('click',async()=>{primeDeathVoice();primeVictoryVoice();preloadEndingModels();await unlockAudio();await gameConfigReady;
+      if(aiDialogueEnabled){
+        openingVoicePromise=loadGhostVoice(OPENING_GHOST).catch(()=>null);
+        await prepareMicrophone();
+        await unlockAudio();
+      }
+      await startHauntedAudio();ui.intro.classList.add('hidden');ui.hud.classList.add('on');await scene.systems['mindar-image-system'].start()});
+    $('again').addEventListener('click',()=>location.reload());
+  </script>
+</body>
+</html>

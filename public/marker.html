@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#000">
+    <title>귀화 부적 · 가로 화면</title>
+    <style>
+      *{box-sizing:border-box}
+      html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+      body{display:grid;place-items:center}
+      .talisman{width:100vw;height:100vh;object-fit:contain;display:block}
+      .rotate-guide{display:none;position:fixed;inset:0;z-index:2;place-items:center;background:#000;color:#f3ead4;text-align:center;font:600 16px/1.6 system-ui}
+      .rotate-guide span{display:block;font-size:48px;animation:turn 1.5s ease-in-out infinite alternate}
+      button{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));border:1px solid #ffffff55;background:#000b;color:#fff;padding:10px 13px;font:12px system-ui}
+      body.clean button{display:none}
+      @media(orientation:portrait){
+        .talisman{visibility:hidden}
+        .rotate-guide{display:grid}
+      }
+      @keyframes turn{to{transform:rotate(90deg)}}
+    </style>
+  </head>
+  <body>
+    <img class="talisman" src="/assets/talisman-marker.png" alt="AR 추적용 가로 귀화 부적">
+    <div class="rotate-guide"><div><span>↻</span>화면을 가로로 돌려주세요</div></div>
+    <button id="fullscreen">부적만 보기</button>
+    <script>
+      document.getElementById('fullscreen').addEventListener('click',async()=>{
+        document.body.classList.add('clean');
+        try{await document.documentElement.requestFullscreen?.()}catch{}
+        try{await screen.orientation?.lock?.('landscape')}catch{}
+      });
+    </script>
+  </body>
+</html>
